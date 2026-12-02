@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Letter for 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Caveat:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, celebratory, personal — a gift, not a product.
+   IDEA: a sealed envelope under the New Year's Eve sky; the wax seal only breaks at midnight.
+   PICTURE: a large envelope with a wax seal, sparkles drifting; fireworks once it unlocks.
+   COLOUR and TYPE: wine-dark night, blush paper, coral seal, pale gold sparkle; DM Serif Display, Caveat for the handwriting, Inter for small text.
+   LAYOUT: one centred composition — title, envelope, countdown — then the letter unfolds in place. */
+:root{color-scheme:dark;--bg:#2b0b18;--bg2:#4a1428;--ink:#fbeee6;--muted:#d9b8b8;--paper:#f7e9dc;--paper2:#ecd6c3;--seal:#d8433d;--gold:#f3d58a;--letter-ink:#3a1a22}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg) 70%);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+#sky,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#fx{z-index:5}
+main{position:relative;z-index:2;max-width:760px;margin:0 auto;padding:clamp(28px,6vh,72px) max(5vw,16px) 48px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:clamp(20px,4vh,36px)}
+h1{font:400 clamp(34px,6vw,52px)/1.05 "DM Serif Display",Georgia,serif;margin:0;text-wrap:balance}
+h1 em{font-style:italic;color:var(--gold)}
+.sub{margin:8px 0 0;color:var(--muted);font-size:17px}
+/* envelope */
+.env-wrap{perspective:1200px;width:min(440px,88vw)}
+.env{position:relative;width:100%;aspect-ratio:1.55;border:0;padding:0;background:none;cursor:pointer;display:block;transition:transform .3s}
+.env:focus-visible{outline:3px solid var(--gold);outline-offset:8px;border-radius:12px}
+.env .body{position:absolute;inset:0;border-radius:10px;background:linear-gradient(160deg,var(--paper),var(--paper2));box-shadow:0 30px 60px -20px rgba(0,0,0,.6),0 2px 0 rgba(255,255,255,.5) inset}
+.env .pocket{position:absolute;inset:0;border-radius:10px;overflow:hidden}
+.env .pocket::before,.env .pocket::after{content:"";position:absolute;bottom:0;width:72%;height:100%;background:linear-gradient(180deg,#f1dfcf,#e6cdb8)}
+.env .pocket::before{left:0;clip-path:polygon(0 0,100% 100%,0 100%)}
+.env .pocket::after{right:0;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.env .flap{position:absolute;left:0;right:0;top:0;height:62%;transform-origin:top;transition:transform .8s cubic-bezier(.6,.1,.3,1);z-index:3}
+.env .flap::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#efdccb,#dfc3ac);clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 4px 4px rgba(0,0,0,.15))}
+.seal{position:absolute;left:50%;top:62%;width:clamp(58px,15vw,78px);aspect-ratio:1;transform:translate(-50%,-50%);z-index:4;transition:transform .5s,opacity .5s}
+.to{position:absolute;left:0;right:0;bottom:12%;font:700 clamp(22px,5vw,30px)/1 Caveat,cursive;color:var(--letter-ink);z-index:2}
+.env.locked:hover{transform:translateY(-3px)}
+.env.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-8px) rotate(-1deg)}40%,80%{transform:translateX(8px) rotate(1deg)}}
+.env.ready{animation:glow 2.2s ease-in-out infinite}
+@keyframes glow{50%{transform:translateY(-6px)}}
+.env.open .flap{transform:rotateX(180deg);z-index:1}
+.env.open .seal{transform:translate(-50%,-50%) scale(1.4);opacity:0}
+.hint{min-height:1.6em;margin:0;color:var(--muted);font-size:15px}
+/* countdown */
+.count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,16px);width:min(520px,92vw)}
+.unit{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 4px 10px}
+.unit b{display:block;font:400 clamp(32px,8vw,52px)/1 "DM Serif Display",Georgia,serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+.unit span{font-size:13px;color:var(--muted)}
+.when{margin:0;font-size:14px;color:var(--muted)}
+/* letter */
+.letter{display:none;width:min(640px,94vw);text-align:left;background:linear-gradient(180deg,#fbf2e8,#f3e4d4);color:var(--letter-ink);border-radius:6px;padding:clamp(28px,6vw,56px) clamp(22px,6vw,56px);box-shadow:0 40px 80px -30px rgba(0,0,0,.7);background-image:repeating-linear-gradient(180deg,transparent 0 37px,rgba(150,80,90,.13) 37px 38px),linear-gradient(180deg,#fbf2e8,#f3e4d4);transform-origin:top}
+.letter.show{display:block;animation:unfold 1s cubic-bezier(.2,.8,.2,1)}
+@keyframes unfold{from{opacity:0;transform:translateY(-30px) scaleY(.85)}to{opacity:1;transform:none}}
+.letter p{font:500 clamp(22px,4.4vw,27px)/38px Caveat,cursive;margin:0 0 38px}
+.letter .sign{text-align:right;font-weight:700}
+.again{background:none;border:1px solid rgba(255,255,255,.3);color:var(--ink);font:500 15px Inter,sans-serif;border-radius:999px;padding:12px 22px;min-height:44px;cursor:pointer}
+.again:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.hide{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<canvas id="fx"></canvas>
+<main>
+  <header>
+    <h1 id="title">Something is waiting for you <em>in 2027</em></h1>
+    <p class="sub" id="sub">A letter, sealed until the first minute of the new year.</p>
+  </header>
+
+  <div class="env-wrap">
+    <button class="env locked" id="env" aria-label="Sealed letter">
+      <div class="body"></div>
+      <div class="pocket"></div>
+      <div class="flap"></div>
+      <svg class="seal" viewBox="0 0 100 100" aria-hidden="true">
+        <defs><radialGradient id="sg" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#f07a6f"/><stop offset=".6" stop-color="#d8433d"/><stop offset="1" stop-color="#9c2427"/></radialGradient></defs>
+        <path d="M50 3c7 0 9 6 15 8s12-1 16 4 1 11 4 16 9 8 9 15-6 9-8 15 1 12-4 16-11 1-16 4-8 9-15 9-9-6-15-8-12 1-16-4-1-11-4-16S3 57 3 50s6-9 8-15-1-12 4-16 11-1 16-4S43 3 50 3z" fill="url(#sg)"/>
+        <circle cx="50" cy="50" r="27" fill="none" stroke="#8e1f22" stroke-width="2.5" opacity=".6"/>
+        <text x="50" y="61" text-anchor="middle" font-family="DM Serif Display,serif" font-size="30" fill="#7c1a1d" opacity=".85">27</text>
+      </svg>
+      <div class="to" id="to"></div>
+    </button>
+  </div>
+  <p class="hint" id="hint" aria-live="polite"></p>
+
+  <section id="countSec" aria-label="Countdown to New Year">
+    <div class="count">
+      <div class="unit"><b id="d">00</b><span>days</span></div>
+      <div class="unit"><b id="h">00</b><span>hours</span></div>
+      <div class="unit"><b id="m">00</b><span>minutes</span></div>
+      <div class="unit"><b id="s">00</b><span>seconds</span></div>
+    </div>
+    <p class="when" style="margin-top:14px">Opens at midnight, January 1, 2027, your local time</p>
+  </section>
+
+  <article class="letter" id="letter" aria-live="polite"></article>
+  <button class="again hide" id="again">Replay the fireworks</button>
+</main>
+
+<script>
+{
+/* ======= EDIT HERE ======= */
+const TO = "Saniya";
+const FROM = "Dhara";
+// Letter is stored encoded so it is not readable in the source.
+const SEALED = "WyJIYXBweSBOZXcgWWVhciEgWW91IHdhaXRlZCwgYW5kIHRoZSBmaXJzdCB0aGluZyBJIHdhbnQgeW91IHRvIHJlYWQgdGhpcyB5ZWFyIGlzIGEgdGhhbmsgeW91LiIsICJUaGFuayB5b3UgZm9yIGV2ZXJ5dGhpbmcuIFdoZW4gSSBjYW1lIHRvIHRoaXMgY291bnRyeSwgSSBkaWRuJ3Qga25vdyBpZiBJJ2QgZmluZCBzb21lb25lIHdobyByZWFsbHkgZmVsdCBsaWtlIGhvbWUsIGFuZCB0aGVuIEkgZm91bmQgeW91LiBZb3UgbWFkZSBhIG5ldyBwbGFjZSBmZWVsIGEgbGl0dGxlIGxlc3MgbmV3IGFuZCBhIGxvdCBsZXNzIGxvbmVseS4iLCAiVGhhbmsgeW91IGZvciBsZXR0aW5nIG1lIG1ha2UgbWlzdGFrZXMgd2l0aG91dCBldmVyIG1ha2luZyBtZSBmZWVsIHNtYWxsIGZvciB0aGVtLiBZb3UgbGV0IG1lIGZpZ3VyZSB0aGluZ3Mgb3V0LCBtZXNzIHVwLCBhbmQgdHJ5IGFnYWluLCBhbmQgeW91IHdlcmUgc3RpbGwgcmlnaHQgdGhlcmUgZXZlcnkgdGltZS4iLCAiQW5kIHRoYW5rIHlvdSBmb3IgYWx3YXlzIGJlaW5nIHRoZXJlIGZvciBtZSwgb24gdGhlIGdvb2QgZGF5cywgdGhlIGhhcmQgZGF5cywgYW5kIGFsbCB0aGUgb3JkaW5hcnkgZGF5cyBpbiBiZXR3ZWVuLiBJIGRvbid0IHNheSBpdCBlbm91Z2gsIGJ1dCBJIG5vdGljZSBpdCwgYW5kIEknbSBzbyBncmF0ZWZ1bC4iLCAiSSBrbm93IHRoZXJlIHdlcmUgbWFueSBtb21lbnRzIHdoZW4gSSB3YXNuJ3QgdGhlcmUgZm9yIHlvdSB0aGUgd2F5IHlvdSB3ZXJlIHRoZXJlIGZvciBtZS4gWW91IHNob3dlZCB1cCBhbnl3YXksIGV2ZXJ5IHNpbmdsZSB0aW1lLiBUaGFuayB5b3UsIFNhbml5YSwgZm9yIHRoYXQgbW9zdCBvZiBhbGwuIiwgIkhlcmUncyB0byBhbm90aGVyIHllYXIgb2YgdXMuIEknbSBsdWNreSB0byBoYXZlIHlvdS4iXQ==";
+/* ========================= */
+
+const UNLOCK = new Date(2027, 0, 1, 0, 0, 0); // local midnight
+const dec = s => decodeURIComponent(escape(atob(s)));
+const $ = id => document.getElementById(id);
+const env = $('env'), hint = $('hint');
+$('to').textContent = "To " + TO;
+const preview = location.hash === '#preview';
+let opened = false, unlocked = false;
+
+const pad = n => String(n).padStart(2, '0');
+function tick(){
+  const ms = UNLOCK - Date.now();
+  if (ms <= 0 || preview){ unlock(); return; }
+  const t = Math.floor(ms/1000);
+  $('d').textContent = pad(Math.floor(t/86400));
+  $('h').textContent = pad(Math.floor(t%86400/3600));
+  $('m').textContent = pad(Math.floor(t%3600/60));
+  $('s').textContent = pad(t%60);
+}
+function unlock(){
+  if (unlocked) return;
+  unlocked = true;
+  clearInterval(timer);
+  $('countSec').classList.add('hide');
+  env.classList.remove('locked'); env.classList.add('ready');
+  env.setAttribute('aria-label', 'Open your letter');
+  $('title').innerHTML = 'Happy New Year! <em>It’s time.</em>';
+  $('sub').textContent = 'The seal is ready to break. Tap the envelope.';
+  if (preview) hint.textContent = 'Preview mode — this is what she’ll see after midnight.';
+  burst(4);
+}
+const nags = ["Not yet! The seal holds until midnight.","Patience… it’s worth the wait.","Nice try 😌 Come back on January 1.","Still sealed. Go eat some snacks."];
+let n = 0;
+env.addEventListener('click', () => {
+  if (!unlocked){
+    env.classList.remove('shake'); void env.offsetWidth; env.classList.add('shake');
+    hint.textContent = nags[n++ % nags.length];
+    return;
+  }
+  if (opened) return;
+  opened = true;
+  env.classList.remove('ready'); env.classList.add('open');
+  hint.textContent = '';
+  setTimeout(() => {
+    const L = $('letter');
+    const paras = JSON.parse(dec(SEALED));
+    L.innerHTML = '';
+    const greet = document.createElement('p'); greet.textContent = 'Dear ' + TO + ',';
+    L.appendChild(greet);
+    paras.forEach(t => { const p = document.createElement('p'); p.textContent = t; L.appendChild(p); });
+    const sg = document.createElement('p'); sg.className = 'sign'; sg.textContent = FROM;
+    L.appendChild(sg);
+    L.classList.add('show');
+    document.querySelector('.env-wrap').classList.add('hide');
+    $('again').classList.remove('hide');
+    $('sub').textContent = 'Happy 2027 ✨';
+    burst(10);
+    setTimeout(() => L.scrollIntoView({behavior:'smooth', block:'start'}), 400);
+  }, 800);
+});
+$('again').addEventListener('click', () => burst(10));
+
+/* starry sky */
+const sky = $('sky'), sc = sky.getContext('2d');
+let stars = [];
+function sizeSky(){
+  const r = devicePixelRatio || 1;
+  for (const c of [sky, $('fx')]){ c.width = innerWidth*r; c.height = innerHeight*r; c.getContext('2d').setTransform(r,0,0,r,0,0); }
+  stars = Array.from({length: Math.round(innerWidth*innerHeight/6000)}, () => ({x:Math.random()*innerWidth, y:Math.random()*innerHeight, r:Math.random()*1.4+.3, p:Math.random()*6}));
+}
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function drawSky(t){
+  sc.clearRect(0,0,innerWidth,innerHeight);
+  for (const s of stars){
+    const a = calm ? .7 : .35 + .45*Math.sin(t/900 + s.p);
+    sc.fillStyle = `rgba(243,213,138,${a})`;
+    sc.beginPath(); sc.arc(s.x, s.y, s.r, 0, 7); sc.fill();
+  }
+  if (!calm) requestAnimationFrame(drawSky);
+}
+const skyRO = new ResizeObserver(sizeSky); skyRO.observe(document.body);
+sizeSky(); requestAnimationFrame(drawSky);
+
+/* fireworks */
+const fx = $('fx').getContext('2d');
+let parts = [], running = false;
+const cols = ['#f3d58a','#ff8fa3','#ffffff','#f07a6f','#ffd1a8'];
+function burst(k){
+  if (calm) return;
+  for (let i = 0; i < k; i++) setTimeout(() => {
+    const x = innerWidth*(.15+Math.random()*.7), y = innerHeight*(.12+Math.random()*.4);
+    const c = cols[Math.floor(Math.random()*cols.length)];
+    for (let j = 0; j < 70; j++){
+      const a = Math.random()*Math.PI*2, v = 1.5+Math.random()*4.5;
+      parts.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, life:1, c});
+    }
+    if (!running){ running = true; requestAnimationFrame(step); }
+  }, i*350);
+}
+function step(){
+  fx.clearRect(0,0,innerWidth,innerHeight);
+  parts = parts.filter(p => p.life > 0);
+  for (const p of parts){
+    p.x += p.vx; p.y += p.vy; p.vy += .06; p.vx *= .985; p.life -= .012;
+    fx.globalAlpha = Math.max(p.life,0); fx.fillStyle = p.c;
+    fx.beginPath(); fx.arc(p.x, p.y, 2.2, 0, 7); fx.fill();
+  }
+  fx.globalAlpha = 1;
+  if (parts.length) requestAnimationFrame(step); else running = false;
+}
+
+const timer = setInterval(tick, 1000);
+tick();
+}
+</script>
+</body>
+</html>
